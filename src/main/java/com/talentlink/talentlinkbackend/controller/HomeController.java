@@ -18,4 +18,21 @@ public class HomeController {
         model.addAttribute("title", "Gioi thieu - TalentLink");
         return "about";
     }
+    @GetMapping("/login")
+    public String login(Model model) {
+        model.addAttribute("title", "Đăng nhập - TalentLink");
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String register(Model model) {
+        model.addAttribute("title", "Đăng ký - TalentLink");
+        return "register";
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(Model model) {
+        model.addAttribute("title", "Dashboard - TalentLink");
+        return "dashboard";
+    }
 }

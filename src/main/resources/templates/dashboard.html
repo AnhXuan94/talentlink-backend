@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - TalentLink</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4">Dashboard</h1>
+
+    <!-- Dashboard cho STUDENT -->
+    <div sec:authorize="hasRole('STUDENT')">
+        <div class="alert alert-info">
+            <h4><i class="bi bi-person-badge"></i> Chào mừng Sinh viên!</h4>
+            <p>Đây là trang dashboard dành cho sinh viên.</p>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Hồ sơ của tôi</h5>
+                        <p class="card-text">Xem và chỉnh sửa hồ sơ cá nhân</p>
+                        <a th:href="@{/student/profile}" class="btn btn-primary">Xem hồ sơ</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Tìm việc làm</h5>
+                        <p class="card-text">Tìm kiếm công việc phù hợp</p>
+                        <a th:href="@{/student/jobs}" class="btn btn-success">Tìm việc</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đơn ứng tuyển</h5>
+                        <p class="card-text">Xem trạng thái các đơn đã ứng tuyển</p>
+                        <a th:href="@{/student/applications}" class="btn btn-warning">Xem đơn</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard cho RECRUITER -->
+    <div sec:authorize="hasRole('RECRUITER')">
+        <div class="alert alert-success">
+            <h4><i class="bi bi-building"></i> Chào mừng Nhà tuyển dụng!</h4>
+            <p>Đây là trang dashboard dành cho nhà tuyển dụng.</p>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Đăng tin tuyển dụng</h5>
+                        <p class="card-text">Tạo tin tuyển dụng mới</p>
+                        <a th:href="@{/recruiter/post-job}" class="btn btn-primary">Đăng tin</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Tìm ứng viên</h5>
+                        <p class="card-text">Tìm kiếm ứng viên tiềm năng</p>
+                        <a th:href="@{/recruiter/candidates}" class="btn btn-success">Tìm ứng viên</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Quản lý tin</h5>
+                        <p class="card-text">Xem và quản lý các tin đã đăng</p>
+                        <a th:href="@{/recruiter/my-posts}" class="btn btn-warning">Quản lý</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard cho ADMIN -->
+    <div sec:authorize="hasRole('ADMIN')">
+        <div class="alert alert-danger">
+            <h4><i class="bi bi-shield-lock"></i> Chào mừng Admin!</h4>
+            <p>Đây là trang dashboard dành cho quản trị viên.</p>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Quản trị tài khoản</h5>
+                        <p class="card-text">Xem và quản lý tất cả tài khoản</p>
+                        <a th:href="@{/admin/users}" class="btn btn-primary">Quản lý</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Hàng chờ duyệt</h5>
+                        <p class="card-text">Duyệt tài khoản nhà tuyển dụng</p>
+                        <a th:href="@{/admin/approval}" class="btn btn-success">Xem hàng chờ</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Thống kê</h5>
+                        <p class="card-text">Xem thống kê hệ thống</p>
+                        <a th:href="@{/admin/statistics}" class="btn btn-warning">Xem thống kê</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

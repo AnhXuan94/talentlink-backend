@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Footer Fragment</title>
+</head>
+<body>
+<!-- Fragment footer -->
+<footer th:fragment="footer" class="bg-dark text-white text-center py-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h5><i class="bi bi-link-45deg"></i> TalentLink</h5>
+                <p class="small">Nền tảng kết nối sinh viên tài năng với nhà tuyển dụng hàng đầu</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5>Liên kết</h5>
+                <ul class="list-unstyled">
+                    <li><a th:href="@{/about}" class="text-white text-decoration-none">Giới thiệu</a></li>
+                    <li><a th:href="@{/contact}" class="text-white text-decoration-none">Liên hệ</a></li>
+                    <li><a th:href="@{/terms}" class="text-white text-decoration-none">Điều khoản</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h5>Theo dõi chúng tôi</h5>
+                <div>
+                    <a href="#" class="text-white me-2"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white me-2"><i class="bi bi-twitter"></i></a>
+                    <a href="#" class="text-white me-2"><i class="bi bi-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr class="bg-white">
+        <p class="mb-0 small">&copy; 2026 TalentLink. All rights reserved.</p>
+    </div>
+</footer>
+</body>
+</html>
