@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Kỹ năng của tôi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .skill-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 20px;
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+        }
+        .skill-level {
+            margin-left: 8px;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        .skill-remove {
+            margin-left: 8px;
+            cursor: pointer;
+            color: #d32f2f;
+        }
+        .skill-remove:hover {
+            color: #b71c1c;
+        }
+        .autocomplete-results {
+            max-height: 200px;
+            overflow-y: auto;
+            position: absolute;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100%;
+            z-index: 1000;
+            display: none;
+        }
+        .autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        .autocomplete-item:hover {
+            background: #f5f5f5;
+        }
+        .category-section {
+            margin-bottom: 30px;
+        }
+        .category-title {
+            color: #1976d2;
+            border-bottom: 2px solid #1976d2;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<div th:replace="~{fragments/header :: header}"></div>
+
+<!-- Alert -->
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4"><i class="bi bi-stars"></i> Kỹ năng của tôi</h1>
+
+    <!-- Form thêm kỹ năng -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Thêm kỹ năng mới</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/student/skills/add}" method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="skillSearch" class="form-label">Tìm kỹ năng</label>
+                        <div style="position: relative;">
+                            <input type="text" class="form-control" id="skillSearch"
+                                   placeholder="Gõ để tìm kỹ năng..." autocomplete="off">
+                            <input type="hidden" name="skillId" id="selectedSkillId" required>
+                            <div class="autocomplete-results" id="autocompleteResults"></div>
+                        </div>
+                        <small class="text-muted">Chọn kỹ năng từ danh mục có sẵn</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="skillLevel" class="form-label">Mức độ (1-5)</label>
+                        <select class="form-select" id="skillLevel" name="level" required>
+                            <option value="">-- Chọn mức độ --</option>
+                            <option value="1">1 - Beginner (Mới bắt đầu)</option>
+                            <option value="2">2 - Elementary (Cơ bản)</option>
+                            <option value="3">3 - Intermediate (Trung bình)</option>
+                            <option value="4">4 - Advanced (Nâng cao)</option>
+                            <option value="5">5 - Expert (Chuyên gia)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-plus-lg"></i> Thêm
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hiển thị kỹ năng theo nhóm -->
+    <div th:if="${skillsByCategory != null && !skillsByCategory.isEmpty()}">
+        <h3 class="mb-3">Kỹ năng đã chọn</h3>
+
+        <div th:each="entry : ${skillsByCategory}" class="category-section">
+            <h4 class="category-title">
+                <i class="bi bi-folder"></i>
+                <span th:text="${entry.key}">Category</span>
+                <span class="badge bg-secondary" th:text="${entry.value.size()}">0</span>
+            </h4>
+
+            <div class="d-flex flex-wrap">
+                <div th:each="skill : ${entry.value}" class="skill-badge">
+                    <span th:text="${skill.skillName}">Skill Name</span>
+                    <span class="skill-level" th:text="'⭐ ' + ${skill.level}">⭐ 3</span>
+
+                    <!-- Form cập nhật mức độ -->
+                    <form th:action="@{/student/skills/update-level}" method="post" class="d-inline">
+                        <input type="hidden" name="skillId" th:value="${skill.skillId}">
+                        <select name="level" class="form-select form-select-sm d-inline-block"
+                                style="width: auto; margin-left: 5px;"
+                                onchange="this.form.submit()">
+                            <option value="1" th:selected="${skill.level == 1}">1</option>
+                            <option value="2" th:selected="${skill.level == 2}">2</option>
+                            <option value="3" th:selected="${skill.level == 3}">3</option>
+                            <option value="4" th:selected="${skill.level == 4}">4</option>
+                            <option value="5" th:selected="${skill.level == 5}">5</option>
+                        </select>
+                    </form>
+
+                    <!-- Form xóa -->
+                    <form th:action="@{/student/skills/remove}" method="post" class="d-inline">
+                        <input type="hidden" name="skillId" th:value="${skill.skillId}">
+                        <button type="submit" class="btn btn-sm btn-link skill-remove"
+                                onclick="return confirm('Bạn có chắc muốn xóa kỹ năng này?')">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khi chưa có kỹ năng -->
+    <div th:if="${skillsByCategory == null || skillsByCategory.isEmpty()}" class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Bạn chưa có kỹ năng nào. Hãy thêm kỹ năng ở form trên!
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Autocomplete tìm kiếm kỹ năng
+    const skillSearch = document.getElementById('skillSearch');
+    const autocompleteResults = document.getElementById('autocompleteResults');
+    const selectedSkillId = document.getElementById('selectedSkillId');
+
+    skillSearch.addEventListener('input', function() {
+        const keyword = this.value.trim();
+        if (keyword.length < 2) {
+            autocompleteResults.style.display = 'none';
+            return;
+        }
+
+        fetch('/student/skills/search?keyword=' + encodeURIComponent(keyword))
+            .then(response => response.json())
+            .then(skills => {
+                autocompleteResults.innerHTML = '';
+                if (skills.length === 0) {
+                    autocompleteResults.innerHTML = '<div class="autocomplete-item">Không tìm thấy kỹ năng</div>';
+                } else {
+                    skills.forEach(skill => {
+                        const item = document.createElement('div');
+                        item.className = 'autocomplete-item';
+                        item.textContent = skill.name + ' (' + skill.category + ')';
+                        item.addEventListener('click', function() {
+                            skillSearch.value = skill.name;
+                            selectedSkillId.value = skill.id;
+                            autocompleteResults.style.display = 'none';
+                        });
+                        autocompleteResults.appendChild(item);
+                    });
+                }
+                autocompleteResults.style.display = 'block';
+            });
+    });
+
+    // Đóng autocomplete khi click ra ngoài
+    document.addEventListener('click', function(e) {
+        if (!skillSearch.contains(e.target) && !autocompleteResults.contains(e.target)) {
+            autocompleteResults.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>
