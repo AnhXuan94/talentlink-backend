@@ -36,6 +36,9 @@
                 <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                     <a class="nav-link" th:href="@{/student/jobs}">Tìm việc làm</a>
                 </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" th:href="@{/student/skills}">Kỹ năng của tôi</a>
+                </li>
 
                 <!-- Menu chỉ cho RECRUITER -->
                 <li class="nav-item" sec:authorize="hasRole('RECRUITER')">

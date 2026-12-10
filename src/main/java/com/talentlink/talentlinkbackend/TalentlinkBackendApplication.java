@@ -11,4 +11,8 @@ public class TalentlinkBackendApplication {
 	}
 
 }
-//http://localhost:8080
+
+/*http://localhost:8080
+https://github.com/AnhXuan94/talentlink-backend
+Username: student01
+Password: password123*/
