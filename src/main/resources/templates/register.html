@@ -2,46 +2,64 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Đăng ký - TalentLink</title>
+    <title th:text="${title}">Đăng ký - TalentLink</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<div th:replace="~{fragments/alert :: alert}"></div>
 
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="card shadow">
                 <div class="card-body p-5">
-                    <h2 class="text-center mb-4">Đăng ký tài khoản</h2>
-                    <form th:action="@{/register}" method="post">
+                    <h2 class="text-center mb-4">Đăng ký sinh viên</h2>
+
+                    <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+                        <!-- Họ tên -->
                         <div class="mb-3">
                             <label for="fullName" class="form-label">Họ và tên</label>
-                            <input type="text" class="form-control" id="fullName" name="fullName" required>
+                            <input type="text" class="form-control" id="fullName"
+                                   th:field="*{fullName}"
+                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}"
+                                 th:text="${#fields.errors('fullName').get(0)}"></div>
                         </div>
+
+                        <!-- Email -->
                         <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="email" name="email" required>
+                            <input type="email" class="form-control" id="email"
+                                   th:field="*{email}"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                 th:text="${#fields.errors('email').get(0)}"></div>
                         </div>
-                        <div class="mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input type="text" class="form-control" id="username" name="username" required>
-                        </div>
+
+                        <!-- Mật khẩu -->
                         <div class="mb-3">
                             <label for="password" class="form-label">Mật khẩu</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
+                            <input type="password" class="form-control" id="password"
+                                   th:field="*{password}"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}"
+                                 th:text="${#fields.errors('password').get(0)}"></div>
                         </div>
+
+                        <!-- Nhập lại mật khẩu -->
                         <div class="mb-3">
-                            <label for="role" class="form-label">Vai trò</label>
-                            <select class="form-select" id="role" name="role" required>
-                                <option value="STUDENT">Sinh viên</option>
-                                <option value="RECRUITER">Nhà tuyển dụng</option>
-                            </select>
+                            <label for="confirmPassword" class="form-label">Nhập lại mật khẩu</label>
+                            <input type="password" class="form-control" id="confirmPassword"
+                                   th:field="*{confirmPassword}"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}"
+                                 th:text="${#fields.errors('confirmPassword').get(0)}"></div>
                         </div>
+
                         <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
                     </form>
+
                     <hr>
                     <div class="text-center">
                         <p>Đã có tài khoản? <a th:href="@{/login}" class="text-decoration-none">Đăng nhập</a></p>

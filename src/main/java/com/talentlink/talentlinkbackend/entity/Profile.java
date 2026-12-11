@@ -43,6 +43,9 @@ public class Profile {
     @Column(columnDefinition = "TEXT")
     private String introduction;
 
+    @Column(length = 20)
+    private String privacy; // PRIVATE hoặc PUBLIC
+
     @Column(precision = 3, scale = 2)
     private BigDecimal gpa;  // ← ĐỔI TỪ Double SANG BigDecimal
 

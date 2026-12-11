@@ -21,14 +21,17 @@ public class RegisterRequest {
     @Size(max = 100, message = "Email tối đa 100 ký tự")
     private String email;
 
-    @NotBlank(message = "Username không được để trống")
-    @Size(min = 3, max = 50, message = "Username phải từ 3-50 ký tự")
-    private String username;
+    //@NotBlank(message = "Username không được để trống")
+    //@Size(min = 3, max = 50, message = "Username phải từ 3-50 ký tự")
+    //private String username;
 
     @NotBlank(message = "Mật khẩu không được để trống")
     @Size(min = 6, message = "Mật khẩu tối thiểu 6 ký tự")
     private String password;
 
-    @NotBlank(message = "Vai trò không được để trống")
-    private String role;
+    //@NotBlank(message = "Vai trò không được để trống")
+    //private String role;
+
+    @NotBlank(message = "Vui lòng nhập lại mật khẩu")
+    private String confirmPassword;
 }
