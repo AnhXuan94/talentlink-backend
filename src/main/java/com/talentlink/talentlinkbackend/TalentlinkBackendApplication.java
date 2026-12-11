@@ -32,3 +32,4 @@ Test flash message thành công: http://localhost:8080/test/success
 Test flash message lỗi: http://localhost:8080/test/error
 Test 404 tự nhiên: Truy cập URL không tồn tại như http://localhost:8080/abcxyz
  */
+//http://localhost:8080/register
