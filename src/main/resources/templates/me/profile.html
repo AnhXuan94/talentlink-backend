@@ -1,20 +1,191 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title th:text="${title}">Trang cá nhân</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #dee2e6;
+        }
+        .avatar-default {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: bold;
+            border: 3px solid #dee2e6;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
 <div class="container mt-5">
-    <div class="alert alert-primary">
-        <h3><i class="bi bi-person-badge"></i> Trang Sinh viên (chỉ STUDENT vào được)</h3>
-        <p>Xin chào <strong th:text="${user.fullName}">Tên</strong>! Bạn đang xem trang <code>/me/profile</code>.</p>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">
+                        <i class="bi bi-person-badge"></i> Trang cá nhân
+                    </h2>
+
+                    <!-- Ảnh đại diện -->
+                    <div class="text-center mb-4">
+                        <!-- Nếu có ảnh thật -->
+                        <img th:if="${avatarUrl}"
+                             th:src="${avatarUrl}"
+                             id="avatarImage"
+                             class="avatar-preview"
+                             alt="Avatar">
+
+                        <!-- Nếu chưa có ảnh: hiện chữ cái đầu tên -->
+                        <div th:if="${avatarUrl == null}"
+                             id="avatarDefault"
+                             class="avatar-default mx-auto"
+                             th:text="${initial}">H</div>
+
+                        <h4 class="mt-3" th:text="${user.fullName}">Tên</h4>
+                        <p class="text-muted" th:text="${user.email}">email@example.com</p>
+                        <span class="badge bg-primary" th:text="${user.role}">ROLE</span>
+                    </div>
+
+                    <!-- Form upload avatar -->
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="bi bi-camera"></i> Cập nhật ảnh đại diện
+                            </h5>
+
+                            <form th:action="@{/me/upload-avatar}" method="post" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="avatarInput" class="form-label">
+                                        Chọn ảnh (JPG/PNG, tối đa 2MB)
+                                    </label>
+                                    <input type="file"
+                                           class="form-control"
+                                           id="avatarInput"
+                                           name="avatar"
+                                           accept="image/jpeg,image/png"
+                                           required>
+                                    <div class="form-text">
+                                        Chỉ chấp nhận file JPG hoặc PNG, tối đa 2MB.
+                                    </div>
+                                    <div id="fileError" class="text-danger mt-1" style="display:none;"></div>
+                                </div>
+
+                                <!-- Xem trước ảnh bằng JavaScript -->
+                                <div class="text-center mb-3" id="previewContainer" style="display:none;">
+                                    <p class="text-muted mb-2">Xem trước:</p>
+                                    <img id="avatarPreview" class="avatar-preview" alt="Preview">
+                                </div>
+
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button type="submit" class="btn btn-primary" id="uploadBtn" disabled>
+                                        <i class="bi bi-upload"></i> Lưu ảnh
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="cancelBtn" style="display:none;">
+                                        <i class="bi bi-x-circle"></i> Hủy
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Nút xóa ảnh (chỉ hiện khi đã có ảnh) -->
+                            <div th:if="${avatarUrl}" class="text-center mt-3">
+                                <form th:action="@{/me/delete-avatar}" method="post"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa ảnh đại diện?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i> Xóa ảnh đại diện
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript thuần: xem trước ảnh + validate -->
+<script>
+    const avatarInput = document.getElementById('avatarInput');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const previewContainer = document.getElementById('previewContainer');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const fileError = document.getElementById('fileError');
+
+    avatarInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        fileError.style.display = 'none';
+        fileError.textContent = '';
+
+        if (!file) {
+            previewContainer.style.display = 'none';
+            uploadBtn.disabled = true;
+            cancelBtn.style.display = 'none';
+            return;
+        }
+
+        // Validate loại file
+        const validTypes = ['image/jpeg', 'image/png'];
+        if (!validTypes.includes(file.type)) {
+            fileError.textContent = 'Chỉ chấp nhận file JPG hoặc PNG!';
+            fileError.style.display = 'block';
+            avatarInput.value = '';
+            previewContainer.style.display = 'none';
+            uploadBtn.disabled = true;
+            cancelBtn.style.display = 'none';
+            return;
+        }
+
+        // Validate kích thước (2MB = 2 * 1024 * 1024 bytes)
+        const maxSize = 2 * 1024 * 1024;
+        if (file.size > maxSize) {
+            fileError.textContent = 'File quá 2MB!';
+            fileError.style.display = 'block';
+            avatarInput.value = '';
+            previewContainer.style.display = 'none';
+            uploadBtn.disabled = true;
+            cancelBtn.style.display = 'none';
+            return;
+        }
+
+        // Xem trước ảnh bằng FileReader
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            avatarPreview.src = e.target.result;
+            previewContainer.style.display = 'block';
+            uploadBtn.disabled = false;
+            cancelBtn.style.display = 'inline-block';
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Nút hủy: reset form
+    cancelBtn.addEventListener('click', function() {
+        avatarInput.value = '';
+        previewContainer.style.display = 'none';
+        uploadBtn.disabled = true;
+        cancelBtn.style.display = 'none';
+        fileError.style.display = 'none';
+    });
+</script>
 </body>
 </html>
