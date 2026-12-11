@@ -1,13 +1,13 @@
 # Tai Khoan Mau - TalentLink
 
 ## Admin
-- Username: `admin`
-- Password: `password123`
+- Username: `admin` (hoặc `testadmin`)
+- Password: `123456`
 - Email: admin@talentlink.com
 
 ## Sinh Vien (15 tai khoan)
 - Username: `student01` den `student15`
-- Password: `password123`
+- Password: `123456`
 - Email: `student01@example.com` den `student15@example.com`
 
 ## Doi Tac (3 doi tac)

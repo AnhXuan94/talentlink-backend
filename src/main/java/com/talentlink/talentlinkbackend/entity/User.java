@@ -32,9 +32,11 @@ public class User {
     @Column(nullable = false, length = 20)
     private String role; // STUDENT, RECRUITER, ADMIN
 
+    @Builder.Default
     @Column(name = "is_active")
     private Boolean isActive = true;
 
+    @Builder.Default
     @Column(name = "is_locked")
     private Boolean isLocked = false;
 
