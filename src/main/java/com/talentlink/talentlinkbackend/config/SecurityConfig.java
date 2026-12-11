@@ -1,7 +1,6 @@
 package com.talentlink.talentlinkbackend.config;
 
 import com.talentlink.talentlinkbackend.service.CustomUserDetailsService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -12,10 +11,19 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final CustomUserDetailsService customUserDetailsService;
+    private final CustomUserDetailsService userDetailsService;
+    private final LoginSuccessHandler loginSuccessHandler;
+    private final LoginFailureHandler loginFailureHandler;
+
+    public SecurityConfig(CustomUserDetailsService userDetailsService,
+                          LoginSuccessHandler loginSuccessHandler,
+                          LoginFailureHandler loginFailureHandler) {
+        this.userDetailsService = userDetailsService;
+        this.loginSuccessHandler = loginSuccessHandler;
+        this.loginFailureHandler = loginFailureHandler;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -25,30 +33,36 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // CSRF bật mặc định cho mọi form (yêu cầu: bắt CSRF)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/about", "/login", "/register", "/error", "/favicon.ico", "/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers("/student/**").hasRole("STUDENT")
-                        .requestMatchers("/recruiter/**").hasRole("RECRUITER")
+                        .requestMatchers("/", "/about", "/login", "/register", "/css/**", "/js/**", "/images/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/partner/**").hasAnyRole("RECRUITER", "PARTNER")
+                        .requestMatchers("/me/**").hasRole("STUDENT")
+                        .requestMatchers("/student/**").hasRole("STUDENT")
                         .requestMatchers("/dashboard").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
+                        .successHandler(loginSuccessHandler)   // redirect đúng vai trò
+                        .failureHandler(loginFailureHandler)   // báo rõ lý do lỗi
                         .permitAll()
-                        .defaultSuccessUrl("/dashboard", true)
-                        .failureUrl("/login?error=true")
                 )
-                .rememberMe(remember -> remember
+                .rememberMe(rm -> rm
                         .key("talentlink-remember-me-key")
-                        .tokenValiditySeconds(7 * 24 * 60 * 60)
-                        .userDetailsService(customUserDetailsService)
+                        .tokenValiditySeconds(60 * 60 * 24 * 7) // 7 ngày
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/?logout")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID", "remember-me")
                         .permitAll()
+                )
+                .exceptionHandling(ex -> ex
+                        .accessDeniedPage("/403") // nếu truy cập trang không đủ quyền
                 );
 
         return http.build();

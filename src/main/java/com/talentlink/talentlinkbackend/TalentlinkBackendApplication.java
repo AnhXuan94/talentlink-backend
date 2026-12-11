@@ -20,6 +20,10 @@ http://localhost:8080/login
 tk:admin
 mk:123456*/
 
+/*admin@talentlink.com
+student01
+mk chung: 123456*/
+
 /*http://localhost:8080/test/404
 http://localhost:8080/test/403
 http://localhost:8080/test/400
