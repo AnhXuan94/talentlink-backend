@@ -33,3 +33,10 @@ Test flash message lỗi: http://localhost:8080/test/error
 Test 404 tự nhiên: Truy cập URL không tồn tại như http://localhost:8080/abcxyz
  */
 //http://localhost:8080/register
+
+/*git checkout main
+git pull origin main
+git checkout -b feature/t4e79ad-avatar
+git branch*/
+
+//http://localhost:8080/me/profile   AVATAR
