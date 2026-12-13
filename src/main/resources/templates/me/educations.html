@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Học vấn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4"><i class="bi bi-mortarboard"></i> Học vấn của tôi</h1>
+
+    <!-- Form thêm/sửa -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Thêm / Sửa học vấn</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/me/educations/save}" th:object="${educationRequest}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tên trường *</label>
+                        <input type="text" class="form-control" th:field="*{schoolName}"
+                               th:classappend="${#fields.hasErrors('schoolName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('schoolName')}"
+                             th:text="${#fields.errors('schoolName').get(0)}"></div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Bằng cấp</label>
+                        <input type="text" class="form-control" th:field="*{degree}" placeholder="Cử nhân...">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Chuyên ngành</label>
+                        <input type="text" class="form-control" th:field="*{major}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Từ ngày</label>
+                        <input type="date" class="form-control" th:field="*{startDate}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Đến ngày</label>
+                        <input type="date" class="form-control" th:field="*{endDate}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">GPA (0 - 4)</label>
+                        <input type="number" step="0.01" min="0" max="4" class="form-control"
+                               th:field="*{gpa}"
+                               th:classappend="${#fields.hasErrors('gpa')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('gpa')}"
+                             th:text="${#fields.errors('gpa').get(0)}"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" rows="2" th:field="*{description}"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Lưu
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="bi bi-list"></i> Danh sách học vấn</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead class="table-dark">
+                <tr>
+                    <th>Trường</th>
+                    <th>Bằng cấp</th>
+                    <th>Chuyên ngành</th>
+                    <th>Từ - Đến</th>
+                    <th>GPA</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="edu : ${educations}">
+                    <td th:text="${edu.schoolName}">Trường</td>
+                    <td th:text="${edu.degree}">Bằng</td>
+                    <td th:text="${edu.major}">Ngành</td>
+                    <td>
+                        <span th:text="${edu.startDate != null ? edu.startDate : '?'}"></span>
+                        →
+                        <span th:text="${edu.endDate != null ? edu.endDate : '?'}"></span>
+                    </td>
+                    <td th:text="${edu.gpa}">0</td>
+                    <td>
+                        <!-- Nút sửa -->
+                        <a th:href="@{/me/educations(editId=${edu.id})}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <!-- Nút xoá + xác nhận -->
+                        <form th:action="@{/me/educations/delete}" method="post" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xoá học vấn này?');">
+                            <input type="hidden" name="id" th:value="${edu.id}">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${educations.isEmpty()}">
+                    <td colspan="6" class="text-center text-muted">Chưa có học vấn nào</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
