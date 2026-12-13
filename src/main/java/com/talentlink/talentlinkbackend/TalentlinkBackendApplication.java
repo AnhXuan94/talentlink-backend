@@ -39,4 +39,15 @@ git pull origin main
 git checkout -b feature/t4e79ad-avatar
 git branch*/
 
+/*tạo xong code: VD
+git push -u origin feature/t4e79ad-avatar
+git commit -m "T4E79AD: Anh dai dien - upload JPG/PNG 2MB, preview JS, xoa anh cu, avatar mac dinh theo chu cai dau ten"
+git push -u origin feature/t4e79ad-avatar
+ */
+
 //http://localhost:8080/me/profile   AVATAR
+
+/* test OTP đổi pasword
+http://localhost:8080/forgot-password
+student01@example.com */
+
