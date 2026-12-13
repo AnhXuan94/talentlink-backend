@@ -35,7 +35,7 @@ public class SecurityConfig {
         http
                 // CSRF bật mặc định cho mọi form (yêu cầu: bắt CSRF)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/about", "/login", "/register", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/", "/about", "/login", "/register", "/forgot-password", "/verify-otp", "/css/**", "/js/**", "/images/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/partner/**").hasAnyRole("RECRUITER", "PARTNER")
                         .requestMatchers("/me/**").hasRole("STUDENT")
