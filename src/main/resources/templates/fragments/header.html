@@ -40,6 +40,11 @@
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" th:href="@{/me/educations}">
+                        <i class="bi bi-mortarboard"></i> Học vấn
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                     <a class="nav-link" th:href="@{/student/skills}">
                         <i class="bi bi-stars"></i> Kỹ năng của tôi
                     </a>

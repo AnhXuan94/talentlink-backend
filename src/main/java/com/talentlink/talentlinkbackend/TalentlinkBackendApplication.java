@@ -51,3 +51,6 @@ git push -u origin feature/t4e79ad-avatar
 http://localhost:8080/forgot-password
 student01@example.com */
 
+/*Đăng nhập: student01 / 123456
+✅ Test : Vào trang Học vấn*/
+
