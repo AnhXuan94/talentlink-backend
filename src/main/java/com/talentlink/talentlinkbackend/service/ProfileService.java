@@ -1,5 +1,6 @@
 package com.talentlink.talentlinkbackend.service;
 
+import com.talentlink.talentlinkbackend.dto.ProfileUpdateRequest;
 import com.talentlink.talentlinkbackend.entity.Profile;
 import com.talentlink.talentlinkbackend.entity.User;
 import com.talentlink.talentlinkbackend.repository.ProfileRepository;
@@ -28,15 +29,13 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
 
-    @Value("${app.upload.dir}")
+    @Value("${app.upload.dir:./uploads/avatars}")
     private String uploadDir;
 
-    /**
-     * Upload avatar mới, xóa ảnh cũ nếu có.
-     */
+    // ===== AVATAR =====
+
     @Transactional
     public String uploadAvatar(Long userId, MultipartFile file) throws IOException {
-        // Validate file
         validateFile(file);
 
         User user = userRepository.findById(userId)
@@ -50,12 +49,10 @@ public class ProfileService {
                     return profileRepository.save(p);
                 });
 
-        // Xóa ảnh cũ nếu có
         if (profile.getAvatarUrl() != null && !profile.getAvatarUrl().isEmpty()) {
             deleteOldAvatar(profile.getAvatarUrl());
         }
 
-        // Lưu file mới
         String fileName = saveFile(file);
         String avatarUrl = "/avatars/" + fileName;
 
@@ -65,9 +62,6 @@ public class ProfileService {
         return avatarUrl;
     }
 
-    /**
-     * Xóa avatar (dùng khi user muốn bỏ ảnh).
-     */
     @Transactional
     public void deleteAvatar(Long userId) {
         Profile profile = profileRepository.findByUserId(userId).orElse(null);
@@ -78,19 +72,12 @@ public class ProfileService {
         }
     }
 
-    /**
-     * Lấy avatar URL của user (null nếu chưa có).
-     */
     public String getAvatarUrl(Long userId) {
         return profileRepository.findByUserId(userId)
                 .map(Profile::getAvatarUrl)
                 .orElse(null);
     }
 
-    /**
-     * Lấy chữ cái đầu tên để tạo avatar mặc định.
-     * vd: "Huynh Thi Anh Xuan" -> "H"
-     */
     public String getInitialLetter(Long userId) {
         return userRepository.findById(userId)
                 .map(User::getFullName)
@@ -99,30 +86,52 @@ public class ProfileService {
                 .orElse("?");
     }
 
-    // --- Private helpers ---
+    // ===== PROFILE UPDATE =====
+
+    @Transactional
+    public void updateProfile(Long userId, ProfileUpdateRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Profile profile = profileRepository.findByUserId(userId)
+                .orElseGet(() -> {
+                    Profile p = new Profile();
+                    p.setUser(user);
+                    p.setPrivacy("PRIVATE");
+                    return profileRepository.save(p);
+                });
+
+        user.setFullName(request.getFullName().trim());
+        userRepository.save(user);
+
+        profile.setDateOfBirth(request.getDateOfBirth());
+        profile.setPhone(request.getPhone().trim());
+        profile.setIntroduction(request.getIntroduction());
+        profile.setDesiredPosition(request.getDesiredPosition());
+        profile.setDesiredLocation(request.getDesiredLocation());
+        profileRepository.save(profile);
+    }
+
+    // ===== PRIVATE HELPERS =====
 
     private void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new RuntimeException("File không được để trống");
         }
-
         String contentType = file.getContentType();
         if (contentType == null ||
                 (!contentType.equals("image/jpeg") && !contentType.equals("image/png"))) {
             throw new RuntimeException("Chỉ chấp nhận file JPG hoặc PNG");
         }
-
-        if (file.getSize() > 2 * 1024 * 1024) { // 2MB
+        if (file.getSize() > 2 * 1024 * 1024) {
             throw new RuntimeException("File quá 2MB");
         }
     }
 
     private String saveFile(MultipartFile file) throws IOException {
-        // Tạo thư mục nếu chưa có
         Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
         Files.createDirectories(uploadPath);
 
-        // Tên file unique: uuid + extension
         String originalName = file.getOriginalFilename();
         String extension = "";
         if (originalName != null && originalName.contains(".")) {
@@ -138,7 +147,6 @@ public class ProfileService {
 
     private void deleteOldAvatar(String avatarUrl) {
         try {
-            // avatarUrl có dạng "/avatars/xxx.jpg"
             String fileName = avatarUrl.replace("/avatars/", "");
             Path filePath = Paths.get(uploadDir).toAbsolutePath().resolve(fileName).normalize();
             File file = filePath.toFile();
