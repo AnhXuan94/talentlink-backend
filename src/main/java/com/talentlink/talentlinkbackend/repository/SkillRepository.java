@@ -5,23 +5,28 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface SkillRepository extends JpaRepository<Skill, Long> {
 
-    Optional<Skill> findByName(String name);
+    // Tìm theo tên KHÔNG PHÂN BIỆT hoa thường
+    @Query("SELECT s FROM Skill s WHERE LOWER(s.name) = LOWER(:name)")
+    Optional<Skill> findByNameIgnoreCase(@Param("name") String name);
 
-    boolean existsByName(String name);
+    // Kiểm tra trùng tên (không phân biệt hoa thường), loại trừ id hiện tại (khi sửa)
+    @Query("SELECT COUNT(s) FROM Skill s WHERE LOWER(s.name) = LOWER(:name) AND s.id <> :id")
+    long countByNameIgnoreCaseExcludingId(@Param("name") String name, @Param("id") Long id);
 
-    List<Skill> findByCategory(String category);
+    // Lấy tất cả, sắp xếp theo nhóm rồi tên
+    List<Skill> findAllByOrderByCategoryAscNameAsc();
 
-    // Tìm kiếm kỹ năng theo tên (cho autocomplete)
+    // Lấy kỹ năng đang hiển thị (cho dropdown sinh viên)
+    List<Skill> findByIsActiveTrueOrderByCategoryAscNameAsc();
+
+    // Tìm kiếm theo tên (cho autocomplete) - KHÔNG PHÂN BIỆT HOA THƯỜNG
     @Query("SELECT s FROM Skill s WHERE LOWER(s.name) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Skill> searchByName(@Param("keyword") String keyword);
-
-    // Lấy tất cả kỹ năng theo danh mục, sắp xếp theo tên
-    @Query("SELECT s FROM Skill s WHERE s.category = :category ORDER BY s.name")
-    List<Skill> findByCategoryOrdered(@Param("category") String category);
 }
