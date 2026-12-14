@@ -58,3 +58,4 @@ student01@example.com */
 Mở trình duyệt: http://localhost:8080/login
 Đăng nhập: student01 / 123456*/
 
+//http://localhost:8080/login → đăng nhập recruiter01 / 123456 → vào menu "Thông tin công ty"

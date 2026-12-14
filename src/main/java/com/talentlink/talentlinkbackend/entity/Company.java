@@ -20,23 +20,24 @@ public class Company {
     @Column(nullable = false, length = 200)
     private String name;
 
-    @Column(name = "logo_url", length = 255)
-    private String logoUrl;
+    @Column(length = 100)
+    private String industry;
 
-    @Column(columnDefinition = "TEXT")
-    private String description;
+    // 👇 QUAN TRỌNG: DB dùng cột company_size
+    @Column(name = "company_size", length = 50)
+    private String size;
+
+    @Column(length = 500)
+    private String address;
 
     @Column(length = 255)
     private String website;
 
     @Column(columnDefinition = "TEXT")
-    private String address;
+    private String description;
 
-    @Column(length = 100)
-    private String industry;
-
-    @Column(name = "company_size", length = 50)
-    private String companySize;
+    @Column(name = "logo_url", length = 255)
+    private String logoUrl;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Thông tin công ty</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">
+                        <i class="bi bi-building"></i> Thông tin công ty
+                    </h2>
+
+                    <!-- Logo hiện tại -->
+                    <div class="text-center mb-4">
+                        <img th:if="${company.logoUrl}"
+                             th:src="${company.logoUrl}"
+                             class="img-thumbnail"
+                             style="max-width: 200px; max-height: 200px;"
+                             alt="Logo">
+                        <div th:unless="${company.logoUrl}"
+                             class="bg-light d-inline-flex align-items-center justify-content-center"
+                             style="width: 200px; height: 200px; border: 2px dashed #ccc;">
+                            <span class="text-muted">Chưa có logo</span>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/partner/company}" th:object="${companyRequest}"
+                          method="post" enctype="multipart/form-data">
+
+                        <!-- Tên công ty -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Tên công ty *</label>
+                            <input type="text" class="form-control" id="name"
+                                   th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                                 th:text="${#fields.errors('name').get(0)}"></div>
+                        </div>
+
+                        <!-- Lĩnh vực -->
+                        <div class="mb-3">
+                            <label for="industry" class="form-label">Lĩnh vực</label>
+                            <input type="text" class="form-control" id="industry"
+                                   th:field="*{industry}" placeholder="VD: Công nghệ thông tin">
+                        </div>
+
+                        <!-- Quy mô -->
+                        <div class="mb-3">
+                            <label for="size" class="form-label">Quy mô</label>
+                            <select class="form-select" id="size" th:field="*{size}">
+                                <option value="">-- Chọn quy mô --</option>
+                                <option value="1-10">1-10 nhân viên</option>
+                                <option value="11-50">11-50 nhân viên</option>
+                                <option value="51-200">51-200 nhân viên</option>
+                                <option value="201-500">201-500 nhân viên</option>
+                                <option value="501+">501+ nhân viên</option>
+                            </select>
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Địa chỉ</label>
+                            <textarea class="form-control" id="address" rows="2"
+                                      th:field="*{address}"></textarea>
+                        </div>
+
+                        <!-- Website -->
+                        <div class="mb-3">
+                            <label for="website" class="form-label">Website</label>
+                            <input type="url" class="form-control" id="website"
+                                   th:field="*{website}" placeholder="https://...">
+                        </div>
+
+                        <!-- Giới thiệu -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Giới thiệu</label>
+                            <textarea class="form-control" id="description" rows="4"
+                                      th:field="*{description}"></textarea>
+                        </div>
+
+                        <!-- Upload logo -->
+                        <div class="mb-3">
+                            <label for="logo" class="form-label">Logo (JPG/PNG, tối đa 2MB)</label>
+                            <input type="file" class="form-control" id="logo" name="logo"
+                                   accept=".jpg,.jpeg,.png">
+                            <div class="form-text">Để trống nếu không muốn thay đổi logo</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-save"></i> Lưu thông tin
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
