@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Chứng chỉ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4"><i class="bi bi-patch-check"></i> Chứng chỉ của tôi</h1>
+
+    <!-- Form thêm -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Thêm chứng chỉ</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/me/certificates/save}" th:object="${certificateRequest}"
+                  method="post" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{id}">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Tên chứng chỉ *</label>
+                        <input type="text" class="form-control" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                             th:text="${#fields.errors('name').get(0)}"></div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Đơn vị cấp</label>
+                        <input type="text" class="form-control" th:field="*{issuer}" placeholder="VD: TOEIC, IELTS...">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Ngày cấp</label>
+                        <input type="date" class="form-control" th:field="*{issueDate}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">File minh chứng (PDF/JPG/PNG, tối đa 5MB) *</label>
+                    <input type="file" class="form-control" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Lưu chứng chỉ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="bi bi-list"></i> Danh sách chứng chỉ</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead class="table-dark">
+                <tr>
+                    <th>Tên</th>
+                    <th>Đơn vị cấp</th>
+                    <th>Ngày cấp</th>
+                    <th>File</th>
+                    <th>Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ct : ${certificates}">
+                    <td th:text="${ct.name}">Chứng chỉ</td>
+                    <td th:text="${ct.issuer}">Đơn vị</td>
+                    <td th:text="${ct.issueDate}">Ngày</td>
+                    <td>
+                        <a th:href="@{/me/certificates/{id}/view(id=${ct.id})}" target="_blank"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> Xem
+                        </a>
+                        <a th:href="@{/me/certificates/{id}/download(id=${ct.id})}"
+                           class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-download"></i> Tải
+                        </a>
+                    </td>
+                    <td>
+                        <form th:action="@{/me/certificates/delete}" method="post" class="d-inline"
+                              onsubmit="return confirm('Xoá chứng chỉ sẽ xoá cả file. Bạn chắc chắn?');">
+                            <input type="hidden" name="id" th:value="${ct.id}">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${certificates.isEmpty()}">
+                    <td colspan="5" class="text-center text-muted">Chưa có chứng chỉ nào</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
