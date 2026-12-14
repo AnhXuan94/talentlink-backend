@@ -46,6 +46,12 @@ public class Profile {
     @Column(length = 20)
     private String privacy; // PRIVATE hoặc PUBLIC
 
+    @Column(name = "desired_position", length = 100)
+    private String desiredPosition;
+
+    @Column(name = "desired_location", length = 200)
+    private String desiredLocation;
+
     @Column(precision = 3, scale = 2)
     private BigDecimal gpa;  // ← ĐỔI TỪ Double SANG BigDecimal
 
