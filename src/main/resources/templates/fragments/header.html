@@ -45,6 +45,11 @@
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" th:href="@{/me/projects}">
+                        <i class="bi bi-rocket-takeoff"></i> Dự án
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                     <a class="nav-link" th:href="@{/student/skills}">
                         <i class="bi bi-stars"></i> Kỹ năng của tôi
                     </a>
