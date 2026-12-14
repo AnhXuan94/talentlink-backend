@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Quản trị kỹ năng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+    <h1 class="mb-4"><i class="bi bi-tools"></i> Quản trị danh mục kỹ năng</h1>
+
+    <!-- Form thêm/sửa -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Thêm / Sửa kỹ năng</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/skills/save}" th:object="${skillRequest}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="row">
+                    <div class="col-md-5 mb-3">
+                        <label class="form-label">Tên kỹ năng *</label>
+                        <input type="text" class="form-control" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                             th:text="${#fields.errors('name').get(0)}"></div>
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <label class="form-label">Nhóm kỹ năng *</label>
+                        <select class="form-select" th:field="*{category}"
+                                th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+                            <option value="">-- Chọn nhóm --</option>
+                            <option value="Ngôn ngữ">Ngôn ngữ</option>
+                            <option value="Framework">Framework</option>
+                            <option value="CSDL">CSDL</option>
+                            <option value="Công cụ">Công cụ</option>
+                            <option value="Kỹ năng mềm">Kỹ năng mềm</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}"
+                             th:text="${#fields.errors('category').get(0)}"></div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end mb-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-save"></i> Lưu
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-list"></i> Danh sách kỹ năng
+                <span class="badge bg-light text-dark" th:text="${#lists.size(skills)}">0</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên kỹ năng</th>
+                        <th>Nhóm</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="sk : ${skills}"
+                        th:classappend="${!sk.isActive} ? 'table-secondary text-muted'">
+                        <td th:text="${sk.id}">1</td>
+                        <td th:text="${sk.name}">Java</td>
+                        <td>
+                            <span class="badge bg-info" th:text="${sk.category}">Nhóm</span>
+                        </td>
+                        <td>
+                                    <span th:if="${sk.isActive}" class="badge bg-success">
+                                        <i class="bi bi-eye"></i> Hiển thị
+                                    </span>
+                            <span th:unless="${sk.isActive}" class="badge bg-secondary">
+                                        <i class="bi bi-eye-slash"></i> Đã ẩn
+                                    </span>
+                        </td>
+                        <td>
+                            <!-- Nút ẩn/hiện -->
+                            <form th:action="@{/admin/skills/toggle-active}" method="post" class="d-inline">
+                                <input type="hidden" name="id" th:value="${sk.id}">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${sk.isActive} ? 'btn-warning' : 'btn-success'"
+                                        th:title="${sk.isActive} ? 'Ẩn' : 'Hiện lại'">
+                                    <i class="bi" th:classappend="${sk.isActive} ? 'bi-eye-slash' : 'bi-eye'"></i>
+                                </button>
+                            </form>
+
+                            <!-- Nút xoá -->
+                            <form th:action="@{/admin/skills/delete}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bạn có chắc muốn XOÁ kỹ năng này? (Chỉ xoá được nếu chưa có sinh viên dùng)');">
+                                <input type="hidden" name="id" th:value="${sk.id}">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Xoá">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${skills.isEmpty()}">
+                        <td colspan="5" class="text-center text-muted">Chưa có kỹ năng nào</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

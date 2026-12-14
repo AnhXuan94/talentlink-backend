@@ -89,6 +89,11 @@
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin/skills}">
+                        <i class="bi bi-tools"></i> Quản trị kỹ năng
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/admin/approval}">
                         <i class="bi bi-hourglass-split"></i> Hàng chờ duyệt
                     </a>
