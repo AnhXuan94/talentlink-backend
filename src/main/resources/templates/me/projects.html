@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${title}">Dự án cá nhân</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/alert :: alert}"></div>
+
+<div class="container mt-5">
+  <h1 class="mb-4"><i class="bi bi-rocket-takeoff"></i> Dự án cá nhân</h1>
+  <p class="text-muted">Tối đa 20 dự án mỗi hồ sơ.</p>
+
+  <!-- Form thêm/sửa -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Thêm / Sửa dự án</h5>
+    </div>
+    <div class="card-body">
+      <form th:action="@{/me/projects/save}" th:object="${projectRequest}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Tên dự án *</label>
+            <input type="text" class="form-control" th:field="*{name}"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                 th:text="${#fields.errors('name').get(0)}"></div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Vai trò</label>
+            <input type="text" class="form-control" th:field="*{role}" placeholder="VD: Team Lead">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Công nghệ dùng</label>
+            <input type="text" class="form-control" th:field="*{technologies}" placeholder="Java, MySQL...">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Link GitHub *</label>
+            <input type="text" class="form-control" th:field="*{githubUrl}"
+                   placeholder="https://github.com/..."
+                   th:classappend="${#fields.hasErrors('githubUrl')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('githubUrl')}"
+                 th:text="${#fields.errors('githubUrl').get(0)}"></div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Link demo (tuỳ chọn)</label>
+            <input type="text" class="form-control" th:field="*{demoUrl}"
+                   placeholder="https://demo..."
+                   th:classappend="${#fields.hasErrors('demoUrl')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('demoUrl')}"
+                 th:text="${#fields.errors('demoUrl').get(0)}"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Mô tả</label>
+          <textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save"></i> Lưu
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Danh sách -->
+  <div class="card">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0"><i class="bi bi-list"></i> Danh sách dự án</h5>
+    </div>
+    <div class="card-body">
+      <table class="table table-striped">
+        <thead class="table-dark">
+        <tr>
+          <th>Tên dự án</th>
+          <th>Vai trò</th>
+          <th>Công nghệ</th>
+          <th>Link</th>
+          <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="pr : ${projects}">
+          <td th:text="${pr.name}">Dự án</td>
+          <td th:text="${pr.role}">Vai trò</td>
+          <td th:text="${pr.technologies}">Java</td>
+          <td>
+            <a th:href="${pr.githubUrl}" target="_blank" rel="noopener noreferrer"
+               class="btn btn-sm btn-outline-dark me-1" title="GitHub">
+              <i class="bi bi-github"></i> GitHub
+            </a>
+            <a th:if="${pr.demoUrl}" th:href="${pr.demoUrl}"
+               target="_blank" rel="noopener noreferrer"
+               class="btn btn-sm btn-outline-success" title="Demo">
+              <i class="bi bi-box-arrow-up-right"></i> Demo
+            </a>
+          </td>
+          <td>
+            <a th:href="@{/me/projects(editId=${pr.id})}" class="btn btn-sm btn-warning">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form th:action="@{/me/projects/delete}" method="post" class="d-inline"
+                  onsubmit="return confirm('Bạn có chắc muốn xoá dự án này?');">
+              <input type="hidden" name="id" th:value="${pr.id}">
+              <button type="submit" class="btn btn-sm btn-danger">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${projects.isEmpty()}">
+          <td colspan="5" class="text-center text-muted">Chưa có dự án nào</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

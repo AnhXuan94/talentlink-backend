@@ -54,3 +54,7 @@ student01@example.com */
 /*Đăng nhập: student01 / 123456
 ✅ Test : Vào trang Học vấn*/
 
+/*Đăng nhập và vào trang cá nhân
+Mở trình duyệt: http://localhost:8080/login
+Đăng nhập: student01 / 123456*/
+
